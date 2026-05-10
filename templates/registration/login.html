@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | SchoolUniform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 h-screen flex flex-col justify-center items-center">
+
+    <div class="mb-8 flex items-center justify-center">
+        <div
+            class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-blue-500/30">
+            <i class="fa-solid fa-graduation-cap text-2xl text-white"></i>
+        </div>
+        <span class="text-3xl font-black tracking-tight text-gray-900">School<span
+                class="text-blue-600">Uniform</span></span>
+    </div>
+
+    <div class="bg-white p-8 rounded-2xl shadow-xl shadow-gray-200/50 w-full max-w-md border border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Bienvenue 👋</h2>
+        <p class="text-gray-500 mb-8 text-sm">Veuillez vous connecter pour accéder à l'inventaire.</p>
+
+        {% if form.errors %}
+        <div
+            class="bg-rose-50 text-rose-600 p-3 rounded-lg mb-6 text-sm font-medium flex items-center border border-rose-100">
+            <i class="fa-solid fa-circle-exclamation mr-2"></i> Identifiant ou mot de passe incorrect.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="mb-5">
+                <label for="username" class="block text-sm font-semibold text-gray-700 mb-1">Nom d'utilisateur</label>
+                <input type="text" name="username" id="username"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-colors"
+                    required autofocus>
+            </div>
+
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-semibold text-gray-700 mb-1">Mot de passe</label>
+                <input type="password" name="password" id="password"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-colors"
+                    required>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-600/20">
+                Se connecter <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+            </button>
+            <input type="hidden" name="next" value="{{ next|default:'/' }}">
+        </form>
+    </div>
+
+</body>
+
+</html>

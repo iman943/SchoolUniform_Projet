@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SchoolUniform Dashboard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        html.dark-theme {
+            filter: invert(0.92) hue-rotate(180deg);
+            background-color: #111;
+        }
+
+        html.dark-theme img,
+        html.dark-theme i {
+            filter: invert(1) hue-rotate(180deg);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-900 text-white flex-col hidden lg:flex">
+        <div class="h-16 flex items-center px-6 border-b border-slate-800">
+            <i class="fa-solid fa-graduation-cap text-2xl text-blue-500 mr-3"></i>
+            <span class="text-xl font-bold tracking-tight">SchoolUniform</span>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="{% url 'inventory:dashboard' %}"
+                class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-slate-800 text-white{% endif %}">
+                <i class="fa-solid fa-chart-pie w-5 mr-3"></i>
+                <span class="font-medium">Dashboard</span>
+            </a>
+            <a href="{% url 'inventory:stock_list' %}"
+                class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors {% if request.resolver_match.url_name == 'stock_list' %}bg-slate-800 text-white{% endif %}">
+                <i class="fa-solid fa-box-open w-5 mr-3"></i>
+                <span class="font-medium">Inventaire</span>
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-800 flex items-center justify-between">
+            <div class="flex items-center">
+                <div
+                    class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center mr-3 text-sm font-bold uppercase">
+                    {{ user.username.0 }}</div>
+                <div class="text-sm">
+                    <p class="font-medium capitalize">{{ user.username }}</p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest mt-0.5">
+                        {% if user.is_staff %}Administrateur{% else %}Vendeur{% endif %}
+                    </p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                    class="text-slate-400 hover:text-rose-400 transition-colors bg-slate-800 hover:bg-slate-700 w-8 h-8 rounded-lg flex items-center justify-center"
+                    title="Se déconnecter">
+                    <i class="fa-solid fa-power-off"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header
+            class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 z-10 box-shadow-sm">
+            <div class="lg:hidden flex items-center">
+                <i class="fa-solid fa-graduation-cap text-2xl text-blue-500 mr-2"></i>
+                <span class="text-lg font-bold">SchoolUniform</span>
+            </div>
+            <div class="hidden lg:block">
+                <h1 class="text-xl font-semibold text-gray-800">{% block header %}Tableau de bord{% endblock %}</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="themeToggle"
+                    class="text-gray-400 hover:text-blue-500 transition-colors w-10 h-10 rounded-full hover:bg-gray-100 flex items-center justify-center">
+                    <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[#f8fafc] p-6 lg:p-8">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <script>
+        const themeBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        themeBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark-theme');
+            if (document.documentElement.classList.contains('dark-theme')) {
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                themeBtn.classList.replace('hover:text-blue-500', 'hover:text-amber-500');
+            } else {
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                themeBtn.classList.replace('hover:text-amber-500', 'hover:text-blue-500');
+            }
+        });
+    </script>
+</body>
+
+</html>

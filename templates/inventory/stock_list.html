@@ -1,0 +1,168 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Inventaire - SchoolUniform{% endblock %}
+{% block header %}Gestion du Stock{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between py-2">
+    <div>
+        <h2 class="text-2xl font-bold tracking-tight text-gray-900">Inventaire Complet</h2>
+        <p class="text-sm text-gray-500 mt-1">Consultez et filtrez tout votre stock d'uniformes.</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+    <div class="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col md:flex-row gap-4 items-center">
+        <div class="relative w-full md:w-1/3">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <i class="fa-solid fa-search text-gray-400"></i>
+            </div>
+            <input type="text" id="searchInput"
+                class="block w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all bg-white"
+                placeholder="Chercher type...">
+        </div>
+
+        <div class="flex items-center gap-3 w-full md:w-2/3 justify-end flex-wrap">
+            <select id="categoryFilter"
+                class="block py-2.5 px-4 border border-gray-200 bg-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-700 min-w-[150px]">
+                <option value="all">Catégories</option>
+            </select>
+            <select id="sizeFilter"
+                class="block py-2.5 px-4 border border-gray-200 bg-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-700 min-w-[100px]">
+                <option value="all">Tailles</option>
+            </select>
+            <select id="colorFilter"
+                class="block py-2.5 px-4 border border-gray-200 bg-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-gray-700 min-w-[120px]">
+                <option value="all">Couleurs</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto min-h-[400px]">
+        <table class="w-full text-left border-collapse" id="stockTable">
+            <thead>
+                <tr class="bg-gray-50/80 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
+                    <th class="px-6 py-4 font-semibold">Article</th>
+                    <th class="px-6 py-4 font-semibold">Taille / Couleur</th>
+                    <th class="px-6 py-4 font-semibold">Catégorie</th>
+                    <th class="px-6 py-4 font-semibold text-right">Quantité</th>
+                    <th class="px-6 py-4 font-semibold text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm text-gray-700 divide-y divide-gray-50">
+                {% for item in uniformes %}
+                <tr class="hover:bg-slate-50/50 transition-colors stock-row group"
+                    data-category="{{ item.categorie.libelle|lower }}" data-size="{{ item.taille|lower }}"
+                    data-color="{{ item.couleur|lower }}"
+                    data-search="{{ item.type_tenue|lower }} {{ item.categorie.libelle|lower }}">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-900">{{ item.type_tenue }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 mr-2 uppercase">{{
+                            item.taille }}</span>
+                        <span class="text-gray-600 text-xs font-medium capitalize">{{ item.couleur }}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-xs font-medium text-gray-800 bg-gray-100 inline-block px-2 py-1 rounded">{{
+                            item.categorie.libelle }}</div>
+                        <div class="text-[10px] text-gray-400 mt-1 uppercase tracking-wide">{{
+                            item.categorie.niveau_scolaire }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        {% if item.quantite < 5 %} <span
+                            class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 shadow-sm">
+                            {{ item.quantite }} <span class="ml-1 text-[10px] font-normal opacity-70">pcs</span>
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 shadow-sm">
+                                {{ item.quantite }} <span class="ml-1 text-[10px] font-normal opacity-70">pcs</span>
+                            </span>
+                            {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <a href="{% url 'inventory:product_detail' item.id %}"
+                            class="text-gray-400 hover:text-blue-600 p-2 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 hover:shadow-sm inline-flex items-center justify-center transition-all">
+                            <i class="fa-regular fa-eye text-lg"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-12 text-center text-gray-400">
+                        <i class="fa-solid fa-box-open text-4xl mb-3 opacity-50"></i>
+                        <p>Aucun uniforme dans la base de données.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sizeFilter = document.getElementById('sizeFilter');
+        const colorFilter = document.getElementById('colorFilter');
+        const rows = document.querySelectorAll('.stock-row');
+
+        // Extract unique sets
+        const categories = new Set();
+        const sizes = new Set();
+        const colors = new Set();
+
+        rows.forEach(row => {
+            categories.add(row.dataset.category);
+            sizes.add(row.dataset.size);
+            colors.add(row.dataset.color);
+        });
+
+        const populateSelect = (selectElem, dataSet) => {
+            Array.from(dataSet).sort().forEach(val => {
+                if (!val) return;
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val.charAt(0).toUpperCase() + val.slice(1);
+                selectElem.appendChild(opt);
+            });
+        };
+
+        populateSelect(categoryFilter, categories);
+        populateSelect(sizeFilter, sizes);
+        populateSelect(colorFilter, colors);
+
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCat = categoryFilter.value.toLowerCase();
+            const selectedSize = sizeFilter.value.toLowerCase();
+            const selectedColor = colorFilter.value.toLowerCase();
+
+            rows.forEach(row => {
+                const searchString = row.dataset.search;
+                const category = row.dataset.category;
+                const size = row.dataset.size;
+                const color = row.dataset.color;
+
+                const matchesSearch = searchString.includes(searchTerm);
+                const matchesCategory = (selectedCat === 'all' || category === selectedCat);
+                const matchesSize = (selectedSize === 'all' || size === selectedSize);
+                const matchesColor = (selectedColor === 'all' || color === selectedColor);
+
+                if (matchesSearch && matchesCategory && matchesSize && matchesColor) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        if (searchInput) searchInput.addEventListener('input', filterTable);
+        if (categoryFilter) categoryFilter.addEventListener('change', filterTable);
+        if (sizeFilter) sizeFilter.addEventListener('change', filterTable);
+        if (colorFilter) colorFilter.addEventListener('change', filterTable);
+    });
+</script>
+{% endblock %}
